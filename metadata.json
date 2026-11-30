@@ -1,0 +1,6 @@
+{
+  "name": "PAUZO",
+  "description": "Speak. Pause. Stay safe. A voice-first digital safety companion helping users pause before they pay and perform everyday digital tasks safely.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

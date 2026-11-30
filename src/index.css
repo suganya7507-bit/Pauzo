@@ -1,0 +1,94 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --pauzo-purple: #4B1F91;
+    --pauzo-deep: #29136F;
+    --pauzo-violet: #6529B5;
+    --pauzo-orange: #FF704D;
+    --pauzo-lavender: #F5F1FC;
+    --pauzo-text: #171526;
+    --pauzo-muted: #68647B;
+    --pauzo-warning: #F4B740;
+    --pauzo-error: #D93636;
+    --pauzo-success: #238653;
+    font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Plus Jakarta Sans', 'DM Sans', system-ui, sans-serif;
+    text-wrap: balance;
+  }
+
+  html[data-text-size="small"] {
+    font-size: 14px;
+  }
+  html[data-text-size="medium"] {
+    font-size: 16px;
+  }
+  html[data-text-size="large"] {
+    font-size: 18px;
+  }
+  html[data-text-size="xlarge"] {
+    font-size: 20px;
+  }
+
+  body {
+    background-color: #F7F5FC;
+    color: #171526;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  .dark body {
+    background-color: #110D1F;
+    color: #F6F4FC;
+  }
+
+  *:focus-visible {
+    outline: 3px solid #FF704D;
+    outline-offset: 2px;
+  }
+}
+
+.pauzo-hero-gradient {
+  background: linear-gradient(155deg, #29136F 0%, #4B1F91 58%, #6529B5 100%);
+}
+
+.pauzo-mic-glow {
+  box-shadow:
+    0 0 0 8px rgba(101, 41, 181, 0.22),
+    0 12px 28px rgba(41, 19, 111, 0.35);
+}
+
+.pauzo-mic-glow-listening {
+  box-shadow:
+    0 0 0 12px rgba(255, 112, 77, 0.28),
+    0 12px 32px rgba(255, 112, 77, 0.4);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+  .print-only-clean {
+    box-shadow: none !important;
+    border: 1px solid #D1D5DB !important;
+  }
+}

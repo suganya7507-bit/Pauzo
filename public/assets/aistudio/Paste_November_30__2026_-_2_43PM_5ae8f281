@@ -1,0 +1,1727 @@
+# MASTER BUILD PROMPT — PAUZO
+## Complete Voice-First Safety Application | Google AI Studio
+
+You are a senior full-stack engineer, UI/UX designer, accessibility specialist and voice-interface engineer.
+
+Build a complete, responsive, functional web application named **PAUZO**.
+
+**Tagline:** Speak. Pause. Stay safe.
+
+**Core message:** Pause before you pay.
+
+This is a voice-first digital safety assistant designed to help people, especially senior citizens, people with limited digital literacy and people who are uncomfortable typing, perform everyday digital tasks more safely.
+
+The application must contain all 10 pages and every workflow described in this specification.
+
+Do not build only a landing page or visual prototype. Implement working navigation, application state, voice interactions, confirmations, form handling, safety checks, settings, history and demo functionality.
+
+---
+
+# 1. TECHNOLOGY AND PROJECT ARCHITECTURE
+
+Build using:
+
+- React
+- TypeScript
+- Vite
+- HTML5
+- CSS3
+- Lucide React icons
+- Browser Web Speech API for speech synthesis and speech recognition
+- LocalStorage for non-sensitive demo preferences and data
+- Browser-native printing and PDF saving
+
+Requirements:
+
+1. Use a modular component-based architecture.
+2. Each of the 10 pages must be a separate page/view.
+3. Use reusable components for microphone controls, voice status, confirmation panels, cards, navigation and alerts.
+4. Implement a central voice manager to control speech synthesis and recognition.
+5. Implement a central application state manager for navigation, language, settings, history and workflow state.
+6. Use React hooks appropriately.
+7. Avoid unnecessary external APIs, paid APIs and API keys.
+8. Do not require Firebase, a backend, login or registration for the demo.
+9. Make the app usable without internet for its text-based functionality.
+10. Persist non-sensitive preferences and demo history locally.
+11. Handle browser refreshes and navigation safely.
+12. Do not store sensitive information in LocalStorage.
+13. Keep code organised into reusable components, pages, hooks, utilities and translation files.
+
+Suggested structure:
+
+```text
+src/
+  components/
+    AppLayout
+    VoiceAssistant
+    MicrophoneButton
+    VoiceStatus
+    ConfirmationDialog
+    AlertBanner
+    FeatureCard
+    BottomNavigation
+    Sidebar
+    LanguageCard
+    FormField
+    PaymentCheck
+  pages/
+    GetStarted
+    Language
+    Home
+    Payment
+    MessageCall
+    Forms
+    Safety
+    Help
+    History
+    Settings
+  hooks/
+    useSpeechRecognition
+    useSpeechSynthesis
+    useVoiceCommands
+  services/
+    voiceManager
+    translationService
+    localStorageService
+    demoService
+  translations/
+    en
+    ta
+    kn
+    te
+    hi
+  styles/
+  App.tsx
+  main.tsx
+```
+
+You may improve this structure, but preserve the functionality.
+
+---
+
+# 2. BRANDING AND VISUAL DESIGN
+
+Use the two uploaded reference images.
+
+**Image 1: Pauzo logo**
+
+Use the supplied logo as the actual application logo. Do not recreate it using unrelated icons or change its identity.
+
+**Image 2: Dashboard design reference**
+
+Use this as the visual direction for the application.
+
+### Colour palette
+
+- Primary purple: #4B1F91
+- Deep purple: #29136F
+- Secondary violet: #6529B5
+- Accent orange: #FF704D
+- Light lavender: #F5F1FC
+- White: #FFFFFF
+- Main text: #171526
+- Secondary text: #68647B
+- Warning amber: #F4B740
+- Error red: #D93636
+- Success green: #238653
+
+### Design language
+
+- Modern, friendly, trustworthy and accessible.
+- Rounded corners.
+- Soft shadows.
+- Purple gradient hero sections.
+- White and very light lavender content panels.
+- Orange used for selected highlights and voice indicators.
+- Large readable typography.
+- Large touch targets.
+- Clearly labelled icons.
+- Comfortable spacing.
+- Minimal visual clutter.
+
+### Home screen visual direction
+
+The dashboard should resemble the uploaded UI reference:
+
+1. Purple gradient header.
+2. Pauzo logo and application name.
+3. Language indicator.
+4. Light/dark theme toggle.
+5. Greeting: "Good afternoon".
+6. Heading: "How can I help?"
+7. Large glowing purple microphone button.
+8. Four large feature cards:
+   - Payments
+   - Message & Call
+   - Forms
+   - Safety
+9. Recent activity section.
+10. Bottom navigation.
+
+Do not use tiny text or small buttons.
+
+### Responsive layout
+
+**Mobile:**
+- Single-column layout where appropriate.
+- Bottom navigation.
+- Large microphone control.
+- Feature cards in a two-column grid.
+- Scrollable content.
+
+**Laptop/Desktop:**
+- Left sidebar navigation.
+- Main content area.
+- Comfortable maximum content width.
+- Responsive dashboard cards.
+- Larger workspace for forms and payment checks.
+
+### Accessibility
+
+- High contrast.
+- Screen-reader-friendly labels.
+- Semantic HTML.
+- Keyboard navigation.
+- Visible focus indicators.
+- Large touch targets.
+- Text size settings.
+- Light and dark modes.
+- Accessible warning and success messages.
+
+---
+
+# 3. GLOBAL VOICE SYSTEM — APPLIES TO ALL PAGES
+
+This is the most important part of Pauzo.
+
+The application must behave like a voice assistant, not a conventional form application.
+
+### Voice interaction sequence
+
+Whenever the app needs information:
+
+1. App displays its current voice state.
+2. App speaks the question.
+3. Wait until speech synthesis has completely finished.
+4. Only then activate speech recognition.
+5. Display the recognized transcript.
+6. Understand the response.
+7. Repeat the understood answer.
+8. Ask for confirmation.
+9. Continue only after a clear Yes.
+
+Never start listening while the application is speaking.
+
+### Voice states
+
+Display these states visibly:
+
+- Ready
+- Speaking
+- Listening
+- Understanding
+- Confirming
+- Completed
+- Error
+
+Use a coloured indicator and descriptive text for each state.
+
+### Global voice commands
+
+Support these commands on every relevant page:
+
+- Repeat
+- Back
+- Home
+- Cancel
+
+Also support context-specific commands such as:
+
+- Yes
+- No
+- Correct
+- Edit
+- Continue
+- Stop
+- Help
+
+Important rules:
+
+- Never interpret unclear speech as Yes.
+- Never execute an action without confirmation.
+- If the response is unclear, repeat the question once.
+- After two failed attempts, display buttons or a typing option.
+- Do not make assumptions about missing information.
+- Never guess a contact.
+- Never silently proceed to the next action.
+
+### Voice technology
+
+Use:
+
+- `window.speechSynthesis`
+- `SpeechSynthesisUtterance`
+- `window.SpeechRecognition` or `window.webkitSpeechRecognition`
+
+Use appropriate language codes:
+
+| Language | Recognition / Speech code |
+|---|---|
+| English | en-IN |
+| Tamil | ta-IN |
+| Kannada | kn-IN |
+| Telugu | te-IN |
+| Hindi | hi-IN |
+
+Check whether the browser supports the required recognition and synthesis capabilities.
+
+Do not assume that every browser has every voice installed.
+
+If a language voice is unavailable:
+- Explain the limitation.
+- Keep the selected language's written interface.
+- Offer text input and manual controls.
+- Never leave the user stuck.
+
+If microphone permission is denied:
+- Explain how to enable it.
+- Keep the entire text-based application usable.
+
+If offline:
+- Explain that browser speech recognition may require an internet connection.
+- Keep navigation, forms, settings and other text functionality working.
+- Do not claim that voice recognition works offline unless it actually does.
+
+### Voice lifecycle
+
+- Cancel pending speech when leaving a page.
+- Stop recognition when leaving a page.
+- Prevent multiple simultaneous recognition sessions.
+- Prevent duplicate voice commands.
+- Handle recognition timeouts.
+- Handle microphone errors.
+- Wait for voice availability before attempting synthesis.
+- Do not automatically restart recognition indefinitely.
+
+### Voice guide setting
+
+Allow the user to switch the voice guide OFF in Settings.
+
+When OFF:
+- Do not automatically narrate every screen.
+- Keep the microphone available for manually requested voice interactions.
+- Preserve all text, buttons and confirmations.
+
+---
+
+# 4. MULTILINGUAL SYSTEM
+
+Support exactly five languages:
+
+1. English
+2. Tamil
+3. Kannada
+4. Telugu
+5. Hindi
+
+Use native scripts in the language selector.
+
+After the user selects a language, the complete application must use that language.
+
+Translate:
+
+- Navigation.
+- Page titles.
+- Buttons.
+- Instructions.
+- Alerts.
+- Warnings.
+- Confirmations.
+- Voice questions.
+- Voice responses.
+- Form labels.
+- Payment workflow.
+- Safety information.
+- Settings.
+- History statuses.
+- Help instructions.
+
+Do not translate only the dashboard.
+
+Use a central translation dictionary rather than scattered hardcoded text.
+
+Translations should be natural and understandable, not word-for-word machine translations.
+
+The original English wording in this specification is the source of truth.
+
+---
+
+# 5. PAGE 1 — GET STARTED
+
+Create a dedicated welcome screen.
+
+### UI
+
+- Pauzo logo.
+- Application name: PAUZO.
+- Tagline: "Speak. Pause. Stay safe."
+- Main message: "Pause before you pay."
+- Supporting text: "Your voice-first companion for safer everyday digital tasks."
+- Button: "Let's Get Started".
+
+Use a clean purple and white design.
+
+### Functionality
+
+When the user taps Let's Get Started:
+
+1. Request the browser's initial user interaction needed to enable audio.
+2. App says: "Shall we start?"
+3. Display Yes and No buttons.
+4. Listen for a response if voice is available.
+5. Yes opens Page 2.
+6. No repeats the welcome message or allows the user to stay.
+
+This initial tap is important because browsers often restrict automatic audio playback.
+
+---
+
+# 6. PAGE 2 — LANGUAGE SELECTION
+
+This page must appear on every fresh application launch.
+
+### UI
+
+Heading in English:
+
+"Choose your language"
+
+Create five large language cards:
+
+- English
+- தமிழ்
+- ಕನ್ನಡ
+- తెలుగు
+- हिन्दी
+
+Use native scripts.
+
+### Voice functionality
+
+The application must read each option in its own language, one after another.
+
+Speak:
+
+- "Say English"
+- "தமிழ்"
+- "ಕನ್ನಡ"
+- "తెలుగు"
+- "हिन्दी"
+
+Use the respective available speech voices.
+
+Then activate English (India) recognition for the language-name selection.
+
+Accept:
+- English
+- Tamil
+- Kannada
+- Telugu
+- Hindi
+- Common pronunciation variations and language names spoken in English.
+
+When the user says a language:
+
+1. Identify the selected language.
+2. Switch to that language.
+3. Repeat the selection in that language.
+4. Ask for confirmation.
+
+Example:
+
+"தமிழ் மொழியைத் தேர்ந்தெடுத்துள்ளீர்கள். சரியா?"
+
+Display Yes and No.
+
+Yes opens Home.
+
+No repeats the language selection.
+
+### Additional rules
+
+- Tapping a language card must also work.
+- Language selection must not require login.
+- Preserve language preference for convenience, but show the language selection page on every fresh launch.
+- Keep the written heading in English as specified.
+
+---
+
+# 7. PAGE 3 — HOME DASHBOARD
+
+Reproduce the supplied dashboard design.
+
+### Header
+
+- Pauzo logo.
+- PAUZO.
+- Language indicator.
+- Theme toggle.
+- Greeting based on local time.
+
+### Main section
+
+"How can I help?"
+
+Large circular microphone button.
+
+Below it:
+
+"Tap to speak"
+
+### Four feature cards
+
+**1. Payments**
+- Icon: payment card.
+- Subtitle: "Check before you pay".
+- Opens Page 4.
+
+**2. Message & Call**
+- Icon: phone/message.
+- Subtitle: "Reach your people".
+- Opens Page 5.
+
+**3. Forms**
+- Icon: checklist.
+- Subtitle: "Fill by voice".
+- Opens Page 6.
+
+**4. Safety**
+- Icon: shield.
+- Subtitle: "Pause and get help".
+- Opens Page 7.
+
+### Recent activity
+
+Display the latest demo activities.
+
+Examples:
+- Message to Rahul.
+- Form saved.
+- Payment simulated.
+- Payment paused.
+
+Clearly label demonstration data.
+
+### Try Demo
+
+Add a button called "Try Demo".
+
+It should launch a guided demo of the application, not just display a static message.
+
+### Voice commands
+
+The user can say:
+
+- Open Payments.
+- Open Message and Call.
+- Open Forms.
+- Open Safety.
+- Open Help.
+- Open History.
+- Open Settings.
+
+### Navigation
+
+Mobile bottom navigation:
+
+- Home
+- History
+- Help
+- Settings
+
+Desktop left sidebar:
+
+- Home
+- Payments
+- Message & Call
+- Forms
+- Safety
+- History
+- Help
+- Settings
+
+Every navigation item must work.
+
+---
+
+# 8. PAGE 4 — PAYMENTS
+
+This is the most important and detailed workflow.
+
+Build this page as a guided, step-by-step payment safety demonstration.
+
+**IMPORTANT: This application does not perform real payments.**
+
+Display a permanent warning:
+
+"Never share your OTP or UPI PIN."
+
+Include:
+- Trusted Person
+- 1930
+
+Both must require confirmation before opening the dialler.
+
+## STEP 1 — COLLECT PAYMENT DETAILS
+
+Ask:
+
+"Who do you want to pay?"
+
+Listen for the payee.
+
+Ask:
+
+"How much do you want to pay?"
+
+Listen for the amount.
+
+### Test contacts
+
+Create these demonstration contacts:
+
+| Name | Status |
+|---|---|
+| Ramesh | Saved payee |
+| Kumar | New payee |
+
+Also support unknown names for the demo.
+
+### Validation
+
+- Missing payee: ask again.
+- Missing amount: ask again.
+- Zero amount: reject and ask again.
+- Negative amount: reject.
+- Invalid amount: ask again.
+- Do not continue with incomplete information.
+
+Add an optional demo quick-fill section:
+
+- Ramesh — ₹500
+- Kumar — ₹5,000
+- Unknown officer — ₹25,000
+
+These buttons only fill the requested demo values. They must not bypass any checks.
+
+## STEP 2 — READ BACK DETAILS
+
+Repeat the payment information.
+
+Example:
+
+"Pay Ramesh 500 rupees. Correct?"
+
+Display:
+- Payee.
+- Amount.
+- Yes.
+- No / Edit.
+
+Yes proceeds.
+
+No returns to editing.
+
+If either payee or amount changes, reset all four safety checks.
+
+## STEP 3 — LARGE AMOUNT AND NEW PAYEE WARNINGS
+
+These warnings must appear and be spoken BEFORE the four safety checks.
+
+### Large amount warning
+
+Default threshold: ₹2,000.
+
+If the amount is ₹2,000 or more:
+
+Show an amber warning:
+
+"Warning: this is a large amount. Do you want to continue?"
+
+Speak the warning.
+
+Ask for Yes or No.
+
+No or unclear response pauses the payment.
+
+### New payee warning
+
+If the payee is not a saved payee:
+
+Show:
+
+"Warning: you have not paid this person before. Do you know them?"
+
+Speak it.
+
+Require clear Yes.
+
+No or unclear response pauses the payment.
+
+If both conditions apply, show and speak both warnings.
+
+Store whether the transaction triggered either warning so that the final confirmation can repeat the correct warnings.
+
+## STEP 4 — FOUR SAFETY CHECKS
+
+Create four separate check cards.
+
+Initially, ALL four must display:
+
+"Waiting"
+
+Never pre-pass a check.
+
+Never mark checks as passed simply because the user opened the page.
+
+Only allow the next check to unlock after the previous check has passed.
+
+### CHECK 1 — PAYEE NAME
+
+App says:
+
+"Say the payee's name again."
+
+Listen to the user.
+
+Compare the answer with the originally entered payee.
+
+If it matches:
+- Mark Passed.
+- Unlock Check 2.
+
+If it does not match:
+- Allow one retry.
+- If it fails again, mark Failed.
+- Pause payment.
+
+### CHECK 2 — AMOUNT
+
+App says:
+
+"Say the amount again."
+
+Listen to the user.
+
+Compare the spoken amount with the original amount.
+
+If it matches:
+- Mark Passed.
+- Unlock Check 3.
+
+If it does not match:
+- Allow one retry.
+- If it fails again, mark Failed.
+- Pause payment.
+
+### CHECK 3 — DEMO SAFE WORD
+
+App says:
+
+"Say your demo safe word."
+
+Accept these equivalents:
+
+| Language | Safe word |
+|---|---|
+| English | Lotus |
+| Tamil | தாமரை |
+| Kannada | ಕಮಲ |
+| Telugu | తామర |
+| Hindi | कमल |
+
+Compare the entered response with the accepted safe word for the selected language.
+
+Provide:
+- Microphone input.
+- Hidden typing option.
+
+### Safe-word privacy rules
+
+- Never read the safe word aloud.
+- Never display the entered safe word.
+- Never reveal it in the transcript.
+- Never save it.
+- Never include it in history.
+- Never include it in logs.
+- Display a privacy suggestion when using the typing option.
+
+Allow two attempts.
+
+If unsuccessful:
+- Mark Failed.
+- Pause payment.
+
+This is a demonstration check, NOT secure authentication.
+
+### CHECK 4 — PRESSURE AND COERCION CHECK
+
+This check must ALWAYS be included.
+
+It cannot be skipped, even for saved payees or small amounts.
+
+Ask:
+
+"Is anyone forcing or rushing you, claiming to be police or a bank, or asking for secrecy?"
+
+Expected responses:
+
+**Clear No:**
+- Mark Passed.
+- Complete the four checks.
+
+**Yes:**
+- Mark Failed.
+- Immediately open the Safety page.
+- Explain that the payment has been paused.
+
+**Unclear:**
+- Repeat the question once.
+- If still unclear, pause the payment.
+
+Never treat silence as No.
+
+Never assume that the user is safe.
+
+## STEP 5 — FINAL CONFIRMATION
+
+If the amount was large or the payee was new, ask for one final confirmation.
+
+Repeat the relevant warnings.
+
+Ask:
+
+"Continue?"
+
+Require clear Yes.
+
+No or unclear response pauses payment.
+
+If neither warning applied, proceed to the summary after the four checks.
+
+## STEP 6 — PAYMENT SAFETY SUMMARY
+
+Display all four checks.
+
+All four must show Passed.
+
+Display:
+- Payee.
+- Amount.
+- Saved/new payee status.
+- Warnings encountered.
+- Four passed safety checks.
+
+Speak:
+
+"Your safety checks are complete. This is a demonstration only."
+
+Button:
+
+"Continue to UPI app (Demo)"
+
+## STEP 7 — SIMULATED PAYMENT SCREEN
+
+Show:
+
+"Simulated payment. No money was sent."
+
+Display:
+- Payee.
+- Amount.
+- Demo status.
+- Back to Home.
+
+Optional button:
+
+"Test app handoff"
+
+If selected:
+- Explain that this is an optional external app handoff test.
+- Use the invalid UPI ID `pauzo-demo@invalid`.
+- Display the warning: "Do not enter your PIN."
+- Never request a UPI PIN.
+- Never claim payment success.
+- An expected external app error must not be presented as a successful payment.
+
+### FAILURE STATE
+
+Whenever any check fails or the user declines:
+
+Display a prominent red alert:
+
+"Payment paused. No money was sent."
+
+Buttons:
+
+- Safety
+- Cancel
+- Home
+
+Reset the payment workflow when the user starts a new payment.
+
+### CRITICAL PAYMENT RULES
+
+- Never request OTP.
+- Never request UPI PIN.
+- Never request card information.
+- Never request bank password.
+- Never request Aadhaar.
+- Never request biometrics.
+- Never automatically initiate payments.
+- Never claim to block or stop payments in other applications.
+- Never represent spoken checks as secure identity verification.
+
+Show a small explanation:
+
+"These spoken checks are demonstrations. Pauzo cannot stop payments made in other apps."
+
+---
+
+# 9. PAGE 5 — MESSAGE AND CALL
+
+Create a voice-driven communication assistant.
+
+First ask:
+
+"Message or call?"
+
+Display two large choices.
+
+## A. MESSAGE WORKFLOW
+
+### Step 1
+
+Ask:
+
+"Who do you want to message?"
+
+Recognise the name.
+
+Use test contacts.
+
+### Step 2
+
+Ask:
+
+"What message would you like to send?"
+
+Capture the message using voice or typing.
+
+### Step 3
+
+Read the entire message back.
+
+Ask:
+
+"Is this correct?"
+
+Provide:
+- Yes.
+- Edit.
+- Cancel.
+
+### Step 4
+
+Ask:
+
+"Would you like to open SMS or WhatsApp?"
+
+Display:
+- SMS
+- WhatsApp
+
+### Step 5
+
+Before opening the application, show the recipient and message.
+
+Require explicit confirmation.
+
+### Step 6
+
+On confirmation:
+
+- Open the appropriate external application using a suitable link or URL scheme.
+- Prefill the recipient and message when supported.
+- Let the user review it and press Send inside that application.
+
+Display:
+
+"Message opened."
+
+Do NOT display "Message sent" because Pauzo has not sent it.
+
+If external application launching is unsupported, show a copyable message and recipient.
+
+### EDITING
+
+The user can:
+- Repeat the message.
+- Edit the message.
+- Change the recipient.
+- Cancel.
+
+## B. CALL WORKFLOW
+
+Ask:
+
+"Who would you like to call?"
+
+Display the matched contact.
+
+Then ask:
+
+"Call Rahul?"
+
+Replace Rahul with the selected name.
+
+Yes proceeds.
+
+No returns to contact selection.
+
+Button:
+
+"Open Dialler"
+
+Use the phone's dialler through an appropriate `tel:` link.
+
+The user must press Call themselves.
+
+Never automatically place calls.
+
+## CONTACT MATCHING
+
+- If two contacts have similar names, ask which one.
+- Display available contacts.
+- Never guess.
+- Unknown contacts must show a contact list or typing option.
+- Use safe dummy contacts for the demo.
+
+A permitted test phone number may be stored locally on the device only.
+
+Never include a real test number in GitHub, source code shared publicly or demo videos.
+
+### LAPTOP BEHAVIOUR
+
+On laptops:
+- Show a communication preview.
+- Explain that calls and SMS may require a connected phone or supported application.
+- Do not pretend that a phone call has occurred.
+
+---
+
+# 10. PAGE 6 — FORMS
+
+Create a voice-first form-filling system.
+
+### Initial question
+
+"Which form do you need?"
+
+Display these options:
+
+1. Bank address change.
+2. Ration member change.
+3. Senior pension request.
+4. Hospital registration.
+5. Loan enquiry.
+6. Create New Form.
+7. Upload Image.
+
+All are sample forms.
+
+Display:
+
+"Sample form, not official. Not submitted."
+
+## STANDARD FORM WORKFLOW
+
+1. Open the selected form.
+2. Display progress.
+3. Ask ONE question at a time.
+4. Listen for the response.
+5. Display the recognised answer.
+6. Read the answer back.
+7. Ask: "Correct?"
+8. Yes proceeds to the next field.
+9. No repeats or allows editing.
+
+### Each form field must provide:
+
+- Microphone input.
+- Edit button.
+- Typing option.
+- Repeat button.
+- Back button.
+- Skip option for optional fields.
+
+### Special handling
+
+**Spelling:**
+Allow the user to spell names and addresses letter by letter.
+
+**Numbers:**
+Read numbers digit by digit where appropriate.
+
+**Optional fields:**
+Allow skipping.
+
+**Correction:**
+Allow the user to go back to previous fields.
+
+## REVIEW PAGE
+
+After all questions:
+
+1. Display all collected answers.
+2. Read them aloud one by one.
+3. Ask for confirmation.
+4. Allow correction by saying the field name.
+
+Example:
+
+"Change address."
+
+Go back to that field.
+
+### SAVE
+
+After explicit confirmation:
+
+- Save the form on the device.
+- Display a successful local-save message.
+- Add a history entry.
+- Allow printing.
+- Allow saving as PDF through browser printing.
+
+Never submit forms to real institutions.
+
+## CREATE NEW FORM
+
+Ask the user to say the field names one by one.
+
+Rules:
+- Maximum eight fields.
+- User says "Done" when finished.
+- Display the complete list of fields.
+- Ask for confirmation.
+- Then collect answers using the standard form workflow.
+
+If the user tries to add more than eight fields, explain the limit.
+
+## UPLOAD IMAGE
+
+Allow image selection from the device.
+
+Display an image preview.
+
+Show:
+
+"Automatic image reading is coming later."
+
+Do not pretend to perform OCR.
+
+The user may speak the field names and enter answers manually.
+
+Never claim that uploaded forms have been officially submitted.
+
+---
+
+# 11. PAGE 7 — SAFETY
+
+Create a dedicated safety education and emergency-support page.
+
+### Main warning
+
+"STOP. THINK. VERIFY BEFORE YOU PAY."
+
+Use a strong but reassuring visual design.
+
+### Scam warning signs
+
+Explain these warning signs:
+
+1. Someone creates urgency.
+2. Someone asks for secrecy.
+3. Someone threatens arrest.
+4. Someone requests money immediately.
+5. Someone asks for OTP or UPI PIN.
+6. Someone pretends to be police or a bank official.
+
+Use large icons and simple explanations.
+
+### PRACTICE SCENARIO
+
+Display and speak this example:
+
+"I am police. Pay now or you will be arrested."
+
+Ask:
+
+"What will you do?"
+
+Provide voice and button responses.
+
+Explain why the statement contains warning signs.
+
+Display:
+
+"Warning signs detected."
+
+IMPORTANT:
+Never say "Scam confirmed" based only on this practice scenario.
+
+Teach the user to:
+- Pause.
+- Avoid sharing credentials.
+- Verify through official channels.
+- Contact someone they trust.
+- Avoid making pressured payments.
+
+### TRUSTED PERSON
+
+Provide a button to contact the user's trusted person.
+
+Ask for confirmation.
+
+Then open the phone dialler or supported contact method.
+
+Never automatically call.
+
+### 1930
+
+Display:
+
+"India Cyber Crime Helpline: 1930"
+
+Explain that this is a cybercrime reporting helpline.
+
+Button:
+
+"Open Dialler"
+
+Ask for confirmation before opening `tel:1930`.
+
+Do not automatically call 1930.
+
+Do not test by calling 1930.
+
+### Additional controls
+
+- Cancel.
+- Home.
+- Repeat advice.
+
+---
+
+# 12. PAGE 8 — HELP
+
+Create an easy-to-understand help centre.
+
+Ask:
+
+"What would you like help with?"
+
+Display four options:
+
+1. Payments.
+2. Message.
+3. Call.
+4. Forms.
+
+### Example commands
+
+**Payments**
+- "I want to pay Ramesh 500 rupees."
+- "Repeat the question."
+- "Cancel payment."
+
+**Message**
+- "Send a message to Rahul."
+- "I want to edit my message."
+
+**Call**
+- "Call Rahul."
+
+**Forms**
+- "I need a bank address change form."
+- "Change my address."
+
+Each example must have a play button that speaks the command.
+
+### Try it
+
+Add a Try It button under each section.
+
+It must open the appropriate page.
+
+### Microphone help
+
+Explain:
+- How to allow microphone permission.
+- How to speak clearly.
+- How to repeat a question.
+- How to correct an answer.
+- How to use typing instead.
+
+### Privacy explanation
+
+Display:
+
+"Your voice may be processed by your browser's speech service, which may use an online service."
+
+Explain that the app does not use the spoken safe word as secure authentication.
+
+Use simple language.
+
+---
+
+# 13. PAGE 9 — HISTORY
+
+Create a history page showing recent demo activity.
+
+### Filters
+
+- All.
+- Payments.
+- Messages and Calls.
+- Forms.
+
+### Example entries
+
+| Activity | Status |
+|---|---|
+| Payment to Ramesh | Simulated |
+| Payment to Kumar | Paused |
+| Message to Rahul | Opened |
+| Bank address form | Saved |
+| Call to Rahul | Opened |
+
+### Status types
+
+Only use these statuses:
+
+- Opened.
+- Saved.
+- Simulated.
+- Cancelled.
+- Paused.
+
+Never show a successful real payment or message unless an actual external system independently confirms it. Pauzo does not have that capability.
+
+### Voice functionality
+
+If the user asks:
+
+"Read my recent activity."
+
+Read the recent entries aloud.
+
+Allow:
+- Filter selection.
+- Repeat.
+- Back.
+- Home.
+
+### CLEAR HISTORY
+
+Provide a Clear History button.
+
+Before clearing:
+
+Ask:
+
+"Are you sure you want to clear your history?"
+
+Only clear after explicit Yes.
+
+### PRIVACY
+
+Never store:
+
+- Safe word.
+- Message text.
+- Full phone numbers.
+- OTP.
+- UPI PIN.
+- Bank password.
+- Sensitive authentication data.
+
+Store only minimal activity information such as category, contact display name where appropriate, timestamp and status.
+
+---
+
+# 14. PAGE 10 — SETTINGS
+
+Create a complete settings page.
+
+Every setting must work.
+
+### 1. Language
+
+Options:
+- English.
+- Tamil.
+- Kannada.
+- Telugu.
+- Hindi.
+
+Changing language must update the complete interface.
+
+### 2. Theme
+
+- Light.
+- Dark.
+
+Apply the theme immediately across all pages.
+
+### 3. Speech speed
+
+Provide a slider.
+
+Allow slower and faster speech.
+
+Apply changes to future speech.
+
+### 4. Text size
+
+Provide:
+- Small.
+- Medium.
+- Large.
+- Extra Large.
+
+Update the complete application.
+
+### 5. Voice guide
+
+Toggle:
+- ON.
+- OFF.
+
+When off, stop automatic narration while preserving manually activated voice interactions.
+
+### 6. Large amount limit
+
+Default:
+
+₹2,000.
+
+Allow the user to change the threshold.
+
+Validate the entered value.
+
+Apply it to the payment warning workflow.
+
+### 7. Trusted person
+
+Allow the user to save a trusted person's display name and phone number locally.
+
+Require consent and explain local storage.
+
+Do not transmit the information to an external service.
+
+### 8. Test number
+
+Allow a demonstration test number to be configured and stored on the device.
+
+Do not expose it in public source code.
+
+### 9. Reset Demo
+
+Button:
+
+"Reset Demo"
+
+Ask for confirmation.
+
+After Yes:
+- Reset demo activities.
+- Reset payment workflow.
+- Reset form demo data.
+- Reset temporary communication data.
+- Preserve language and accessibility preferences unless the user explicitly chooses a complete settings reset.
+
+Do not reset silently.
+
+---
+
+# 15. GLOBAL NAVIGATION AND INTERACTION REQUIREMENTS
+
+Every page must have functional navigation.
+
+Mobile bottom bar:
+- Home.
+- History.
+- Help.
+- Settings.
+
+Desktop sidebar:
+- Home.
+- Payments.
+- Message & Call.
+- Forms.
+- Safety.
+- History.
+- Help.
+- Settings.
+
+All relevant pages must also support:
+
+- Back.
+- Home.
+- Cancel.
+- Repeat.
+
+When the user navigates away:
+- Stop listening.
+- Stop speaking.
+- Cancel active speech recognition.
+- Clear temporary sensitive input from the previous workflow where appropriate.
+
+Use confirmation dialogs before destructive or consequential actions.
+
+No dead buttons.
+
+No buttons that only change their colour without performing their advertised action.
+
+No decorative controls pretending to work.
+
+---
+
+# 16. APPLICATION STATE AND VALIDATION
+
+Implement proper workflow states rather than relying on button visibility alone.
+
+Examples:
+
+### Payment state
+
+- idle
+- collectingPayee
+- collectingAmount
+- reviewingDetails
+- largeAmountWarning
+- newPayeeWarning
+- checkingPayee
+- checkingAmount
+- checkingSafeWord
+- checkingPressure
+- finalConfirmation
+- safetySummary
+- simulatedPayment
+- paused
+- cancelled
+
+The app must enforce valid transitions.
+
+A user must not be able to jump directly from collecting payment details to the simulated payment screen.
+
+### Form state
+
+- selectingForm
+- collectingFields
+- reviewingAnswers
+- editingAnswer
+- confirmingForm
+- saved
+- cancelled
+
+### Message state
+
+- choosingAction
+- selectingContact
+- collectingMessage
+- reviewingMessage
+- selectingApplication
+- confirmingOpen
+- opened
+
+### General state
+
+Keep language, theme, speech speed, text size and navigation state consistent.
+
+Reset temporary workflow data when a new workflow begins.
+
+---
+
+# 17. DEMONSTRATION DATA
+
+Use safe fictional demonstration data.
+
+Suggested contacts:
+
+- Ramesh — saved.
+- Kumar — new.
+- Rahul — test contact.
+- Unknown Officer — fictional demonstration identity.
+
+Use example form data only.
+
+Clearly mark demonstration activities.
+
+Do not use real personal data.
+
+Never create a false successful payment.
+
+Never create a false successful message delivery.
+
+---
+
+# 18. PRIVACY AND SAFETY REQUIREMENTS
+
+These requirements override convenience and visual design.
+
+1. No login.
+2. No OTP collection.
+3. No UPI PIN collection.
+4. No bank password collection.
+5. No card details.
+6. No Aadhaar collection.
+7. No biometric authentication.
+8. No automatic payment.
+9. No automatic calls.
+10. No automatic message sending.
+11. No official form submission.
+12. No storage of safe words.
+13. No logging of sensitive transcripts.
+14. No claim that Pauzo can prevent transactions in other applications.
+15. No false claims of scam detection or secure authentication.
+
+The user must remain in control of every consequential action.
+
+---
+
+# 19. TESTING AND QUALITY REQUIREMENTS
+
+Before declaring the build complete, test every page and workflow.
+
+### Page tests
+
+- Get Started works.
+- Language selection works.
+- Home dashboard works.
+- Payment workflow works.
+- Message workflow works.
+- Call workflow works.
+- Form workflows work.
+- Safety page works.
+- Help page works.
+- History works.
+- Settings work.
+
+### Payment tests
+
+Test all these scenarios:
+
+1. Ramesh — ₹500 — all four checks pass.
+2. Kumar — ₹5,000 — new payee and large amount warnings appear.
+3. Unknown Officer — ₹25,000 — pressure check can fail.
+4. Wrong payee name twice.
+5. Wrong amount twice.
+6. Incorrect safe word twice.
+7. User answers Yes to pressure.
+8. User gives unclear pressure response twice.
+9. User declines a warning.
+10. User changes the amount after checks.
+11. User changes the payee after checks.
+12. User cancels the workflow.
+
+Verify that no failed workflow reaches the simulated payment screen.
+
+### Communication tests
+
+1. Correct contact selection.
+2. Ambiguous contact selection.
+3. Unknown contact.
+4. Message editing.
+5. Message opening.
+6. Dialler opening.
+7. Laptop preview.
+
+Verify that the app never claims that a message was sent or a call was completed.
+
+### Form tests
+
+1. Each sample form.
+2. Optional field skipping.
+3. Editing answers.
+4. Spelling.
+5. Numeric entry.
+6. Create New Form.
+7. Eight-field limit.
+8. Upload image preview.
+9. Save on device.
+10. Print/PDF.
+
+### Voice tests
+
+1. Speech finishes before recognition starts.
+2. Transcript is visible.
+3. Repeat works.
+4. Back works.
+5. Home works.
+6. Cancel works.
+7. Two failed attempts show alternatives.
+8. Microphone denial does not break the app.
+9. Unsupported voice does not break the app.
+10. Language switching works.
+11. Voice guide OFF works.
+12. Navigation stops the previous voice session.
+
+### Accessibility tests
+
+- Mobile screen.
+- Laptop screen.
+- Keyboard navigation.
+- Screen-reader labels.
+- Light theme.
+- Dark theme.
+- Large text.
+- High contrast.
+
+---
+
+# 20. FINAL BUILD INSTRUCTIONS
+
+Follow these instructions carefully:
+
+1. Build all ten pages.
+2. Implement the complete workflows.
+3. Use the supplied logo image.
+4. Follow the supplied dashboard visual reference.
+5. Make every button functional.
+6. Implement actual browser voice functionality with graceful fallbacks.
+7. Implement all five languages.
+8. Implement real state transitions and validation.
+9. Keep all demo operations safe.
+10. Ensure the app runs without requiring paid API keys.
+11. Make the app responsive.
+12. Do not replace complex functionality with placeholder text.
+13. Do not skip any requirement because it is lengthy.
+14. Do not create a static screenshot-based website.
+15. Do not stop after completing the dashboard.
+
+**DEFINITION OF DONE:**
+
+Pauzo is complete only when a user can open the application, select a language, navigate through all ten pages, use voice or text to interact, complete the four payment safety demonstrations, open communication applications with confirmation, fill and save sample forms, access safety guidance, view history and modify settings.
+
+Every action must have a defined outcome.
+
+If a browser or device limitation prevents an operation, explain the limitation and provide a working alternative.
+
+Build the complete working application now.
+
+First ensure the application compiles and runs. Then verify all workflows against the testing requirements above.
+
+**The priority is functional completeness, user safety, accessibility and a consistent Pauzo experience — not just visual appearance.**
